@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lernapp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Vom Schulstoff bis zur Klassenarbeit: zusammenfassen, üben, rechtzeitig wiederholen.">
+<meta name="theme-color" content="#1b2a63">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://klexikon.zum.de https://de.wikipedia.org https://unterrichten.zum.de https://de.wiktionary.org; object-src 'none'; base-uri 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lernapp">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+<div id="app"><p class="laden">Lernapp wird geöffnet …</p></div>
+<div id="meldung" role="status" aria-live="polite"></div>
+<dialog id="dialog"></dialog>
+<noscript>Die Lernapp braucht JavaScript.</noscript>
+<script src="js/logik.js"></script>
+<script src="js/speicher.js"></script>
+<script src="js/netz.js"></script>
+<script src="js/kern.js"></script>
+<script src="js/lernen.js"></script>
+<script src="js/ueben.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
