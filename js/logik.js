@@ -181,10 +181,11 @@
   function kuerze(saetze, anzahl) {
     const zahl = {}; saetze.forEach(s => new Set(woerter(s.text)).forEach(w => { zahl[w] = (zahl[w] || 0) + 1; }));
     const offen = saetze.map((s, i) => ({ ...s, i, w: [...new Set(woerter(s.text))] })).filter(s => s.text.length >= 35 && s.text.length <= 320 && s.w.length > 2);
+    const lang = saetze.length > 60; // lange Lexikonartikel fassen sich in der Einleitung selbst zusammen
     const benutzt = new Set(), wahl = [];
     while (wahl.length < anzahl && offen.length) {
       // Schon genannte Wörter zählen kaum noch, so wiederholt sich die Kurzfassung nicht.
-      const wert = s => s.w.reduce((a, w) => a + (zahl[w] - 1) * (benutzt.has(w) ? .15 : 1), 0) / Math.sqrt(s.w.length + 3) * (s.i === 0 ? 3 : s.absatz === 0 ? 1.35 : 1) * (/^(Dies|Diese|Dieser|Er|Sie|Es|Dabei|Dadurch|Daher|Hier|So|Das ist)\b/.test(s.text) ? .55 : 1);
+      const wert = s => s.w.reduce((a, w) => a + (zahl[w] - 1) * (benutzt.has(w) ? .15 : 1), 0) / Math.sqrt(s.w.length + 3) * (s.i === 0 ? 3 : s.absatz === 0 ? 1.35 : 1) * (lang && s.abschnitt === '' ? 3 : 1) * (/^(Dies|Diese|Dieser|Er|Sie|Es|Dabei|Dadurch|Daher|Hier|So|Das ist)\b/.test(s.text) ? .55 : 1);
       offen.sort((a, b) => wert(b) - wert(a) || a.i - b.i);
       const s = offen.shift(); s.w.forEach(w => benutzt.add(w)); wahl.push(s);
     }

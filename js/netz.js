@@ -23,7 +23,12 @@
     const url = api + '?' + new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...werte });
     const stop = new AbortController(), uhr = setTimeout(() => stop.abort(), 12000);
     try {
-      const a = await fetch(url, { signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+      const lade = () => fetch(url, { signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+      let a = await lade();
+      if (a.status === 429) { // zu schnell gefragt: so lange warten, wie der Server möchte, dann einmal neu versuchen
+        const s = Number(a.headers.get('retry-after')) || 2;
+        if (s <= 6) { await new Promise(r => setTimeout(r, s * 1000 + 500)); a = await lade(); }
+      }
       if (!a.ok) throw new Error('Antwort ' + a.status);
       const d = await a.json();
       if (d.error) throw new Error(d.error.code);
@@ -85,7 +90,14 @@
   }
 
   const teiler = window.Intl?.Segmenter ? new Intl.Segmenter('de', { granularity: 'sentence' }) : null;
-  const saetzeAus = text => { const t = text.replace(/\s+/g, ' ').trim(); return teiler ? [...teiler.segment(t)].map(s => s.segment.trim()) : t.split(/(?<=[a-zäöüß)][.!?]) (?=[A-ZÄÖÜ])/); };
+  // „14. Juli“, „z. B.“ oder „v. Chr.“ sind kein Satzende.
+  const KEIN_ENDE = /(^|[\s(])(\d{1,2}|[A-Za-zÄÖÜ]|bzw|ca|etc|usw|vgl|Nr|Dr|St|Jh|Jhd|Chr|sog|geb|gest|Mio|Mrd|Abs|Art|Abb|lat|griech|franz|engl)\.$/;
+  function saetzeAus(text) {
+    const t = text.replace(/\s+/g, ' ').trim(), aus = [];
+    const roh = teiler ? [...teiler.segment(t)].map(s => s.segment.trim()) : t.split(/(?<=[.!?]) (?=[A-ZÄÖÜ„])/);
+    roh.forEach(s => { if (aus.length && KEIN_ENDE.test(aus.at(-1))) aus[aus.length - 1] += ' ' + s; else aus.push(s); });
+    return aus;
+  }
 
   const ALLERWELT = /^(Jahre?n?s?|Angst|Menschen?|Leuten?|Zeit(en)?|Tage?n?|Beispiele?|Wort|Wörter|Namen?|Teile?n?|Seiten?|Dinge?n?|Artikel|Deutsch(land|e)?|Heute|Früher|Viele|Man|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)$/;
   // Zerlegt einen Text in Sätze und sammelt seine wichtigen Begriffe.

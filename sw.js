@@ -1,6 +1,6 @@
 /* Offline-Betrieb: Die App liegt nach dem ersten Laden im Gerätespeicher.
    Bei jeder Änderung an der App die VERSION erhöhen. */
-const VERSION = 'lernapp-2';
+const VERSION = 'lernapp-3';
 const DATEIEN = ['./', 'index.html', 'css/stil.css', 'js/logik.js', 'js/speicher.js', 'js/netz.js', 'js/kern.js', 'js/lernen.js', 'js/ueben.js', 'js/app.js', 'manifest.webmanifest',
   'fonts/lexend-latin-wght-normal.woff2', 'fonts/lexend-latin-ext-wght-normal.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())));
